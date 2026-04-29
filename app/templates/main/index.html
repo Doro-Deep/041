@@ -1,0 +1,142 @@
+{% extends "layout.html" %}
+
+{% block title %}首页{% endblock %}
+
+{% block guest_content %}
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1><i class="fas fa-microphone-alt"></i> 音频转文字与字幕生成系统</h1>
+            <p class="lead">基于先进的Whisper语音识别技术，快速准确地将音频转换为文字，自动生成专业字幕</p>
+            <div class="mt-4">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-user-plus"></i> 立即注册
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> 登录账户
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <h2 class="text-center mb-5">核心功能</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <h4>音频文件上传</h4>
+                        <p class="text-muted">支持多种音频格式：MP3、WAV、OGG、FLAC、AAC、M4A等，最大支持500MB文件上传</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <h4>高精度语音识别</h4>
+                        <p class="text-muted">基于OpenAI Whisper模型，支持多种精度选择，中文识别准确率高，支持多语种</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-closed-captioning"></i>
+                        </div>
+                        <h4>智能字幕生成</h4>
+                        <p class="text-muted">自动生成SRT和VTT格式字幕，支持自定义样式，智能分段和时间轴优化</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <h4>字幕编辑校对</h4>
+                        <p class="text-muted">提供专业的字幕编辑工具，支持时间轴精调、文本编辑、校对标记、版本控制</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h4>批量处理</h4>
+                        <p class="text-muted">支持批量上传多个音频文件，一键批量转写和生成字幕，自动打包下载</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <h4>音频预处理</h4>
+                        <p class="text-muted">支持音频降噪处理、语速调节、音量控制，提高识别准确率</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Technology Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">技术栈</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-4">
+                                    <i class="fab fa-python text-primary" style="font-size: 3rem;"></i>
+                                    <h5 class="mt-2">Python</h5>
+                                    <small class="text-muted">后端语言</small>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <i class="fas fa-flask text-primary" style="font-size: 3rem;"></i>
+                                    <h5 class="mt-2">Flask</h5>
+                                    <small class="text-muted">Web框架</small>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <i class="fas fa-brain text-primary" style="font-size: 3rem;"></i>
+                                    <h5 class="mt-2">Whisper</h5>
+                                    <small class="text-muted">语音识别</small>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <i class="fas fa-database text-primary" style="font-size: 3rem;"></i>
+                                    <h5 class="mt-2">SQLite</h5>
+                                    <small class="text-muted">数据存储</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="py-5 text-white" style="background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);">
+        <div class="container text-center">
+            <h2 class="mb-4">开始使用音频转文字系统</h2>
+            <p class="lead mb-4">免费注册，立即体验强大的语音识别和字幕生成功能</p>
+            <div>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-user-plus"></i> 免费注册
+                </a>
+                <a href="{{ url_for('main.about') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-info-circle"></i> 了解更多
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock %}
