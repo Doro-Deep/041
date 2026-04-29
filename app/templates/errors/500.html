@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}服务器错误{% endblock %}
+
+{% block guest_content %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 text-center">
+                <div class="mb-4">
+                    <span style="font-size: 8rem; font-weight: 700; color: #e63946;">500</span>
+                </div>
+                <h3 class="mb-3">服务器错误</h3>
+                <p class="text-muted mb-4">
+                    抱歉，服务器遇到了一些问题。请稍后再试或联系管理员。
+                </p>
+                <div class="d-grid gap-2 col-6 mx-auto">
+                    <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                        <i class="fas fa-home"></i> 返回首页
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="location.reload()">
+                        <i class="fas fa-redo"></i> 重新加载
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

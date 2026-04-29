@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+
+{% block title %}登录{% endblock %}
+
+{% block guest_content %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <div class="mb-3">
+                                <i class="fas fa-microphone-alt text-primary" style="font-size: 3rem;"></i>
+                            </div>
+                            <h3 class="mb-0">登录账户</h3>
+                            <p class="text-muted">欢迎回来，请登录您的账户</p>
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('auth.login') }}">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                {{ form.username.label(class="form-label") }}
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-user"></i>
+                                    </span>
+                                    {% if form.username.errors %}
+                                        {{ form.username(class="form-control is-invalid", placeholder="请输入用户名或邮箱") }}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.username.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ form.username(class="form-control", placeholder="请输入用户名或邮箱") }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.password.label(class="form-label") }}
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-lock"></i>
+                                    </span>
+                                    {% if form.password.errors %}
+                                        {{ form.password(class="form-control is-invalid", placeholder="请输入密码") }}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.password.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ form.password(class="form-control", placeholder="请输入密码") }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    {{ form.remember(class="form-check-input") }}
+                                    {{ form.remember.label(class="form-check-label") }}
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid mb-3">
+                                {{ form.submit(class="btn btn-primary btn-lg") }}
+                            </div>
+                        </form>
+                        
+                        <hr>
+                        
+                        <div class="text-center">
+                            <p class="mb-0">还没有账户？
+                                <a href="{{ url_for('auth.register') }}" class="text-decoration-none">
+                                    立即注册
+                                </a>
+                            </p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h6 class="mb-2">演示账户</h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>管理员：</strong>
+                                    <p class="mb-0 text-muted small">admin / admin123</p>
+                                </div>
+                                <div class="col-6">
+                                    <strong>普通用户：</strong>
+                                    <p class="mb-0 text-muted small">user / user123</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,246 @@
+{% extends "layout.html" %}
+
+{% block title %}仪表盘{% endblock %}
+
+{% block content %}
+    <!-- 页面标题 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1">欢迎回来，{{ current_user.username }}！</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item active">仪表盘</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="{{ url_for('audio.upload') }}" class="btn btn-primary">
+                <i class="fas fa-upload"></i> 上传音频
+            </a>
+        </div>
+    </div>
+    
+    <!-- 统计卡片 -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stats-card">
+                <div class="stats-icon" style="background-color: rgba(67, 97, 238, 0.1); color: #4361ee;">
+                    <i class="fas fa-music"></i>
+                </div>
+                <div class="stats-number">{{ stats.total_audio_files }}</div>
+                <div class="stats-label">音频文件</div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stats-card">
+                <div class="stats-icon" style="background-color: rgba(76, 201, 240, 0.1); color: #4cc9f0;">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stats-number">{{ stats.total_transcriptions }}</div>
+                <div class="stats-label">转写记录</div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stats-card">
+                <div class="stats-icon" style="background-color: rgba(67, 97, 238, 0.1); color: #4361ee;">
+                    <i class="fas fa-closed-captioning"></i>
+                </div>
+                <div class="stats-number">{{ stats.total_subtitles }}</div>
+                <div class="stats-label">字幕文件</div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card stats-card">
+                <div class="stats-icon" style="background-color: rgba(76, 201, 240, 0.1); color: #4cc9f0;">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="stats-number">{{ stats.total_batch_tasks }}</div>
+                <div class="stats-label">批量任务</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 今日统计 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i> 今日统计
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h3 class="text-primary">{{ stats.today_transcriptions }}</h3>
+                            <small class="text-muted">今日转写</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-info">{{ stats.processing_transcriptions }}</h3>
+                            <small class="text-muted">处理中</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-bolt"></i> 快捷操作
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <a href="{{ url_for('audio.upload') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-upload"></i><br>
+                                <small>上传音频</small>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('batch.upload') }}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-layer-group"></i><br>
+                                <small>批量处理</small>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('audio.list') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-music"></i><br>
+                                <small>音频管理</small>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('transcribe.history') }}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-history"></i><br>
+                                <small>转写记录</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近活动 -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-clock"></i> 最近转写</span>
+                    <a href="{{ url_for('transcribe.history') }}" class="text-decoration-none">
+                        查看全部 <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_transcriptions %}
+                        <div class="list-group list-group-flush">
+                            {% for transcription in recent_transcriptions %}
+                                <a href="{{ url_for('transcribe.detail', transcription_id=transcription.id) }}" 
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">
+                                            {% if transcription.audio_file %}
+                                                {{ transcription.audio_file.original_filename }}
+                                            {% else %}
+                                                转录 #{{ transcription.id }}
+                                            {% endif %}
+                                        </h6>
+                                        <span class="status-badge status-{{ transcription.status }}">
+                                            {% if transcription.status == 'pending' %}等待中
+                                            {% elif transcription.status == 'processing' %}处理中
+                                            {% elif transcription.status == 'completed' %}已完成
+                                            {% elif transcription.status == 'failed' %}失败
+                                            {% else %}{{ transcription.status }}
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <p class="mb-1 text-muted" style="font-size: 0.9rem;">
+                                        {{ transcription.get_preview(80) }}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-globe"></i> 
+                                        {% if transcription.language_detected %}
+                                            {{ transcription.language_detected|upper }}
+                                        {% else %}
+                                            {{ transcription.language|upper }}
+                                        {% endif %}
+                                        &nbsp;|&nbsp;
+                                        <i class="far fa-clock"></i>
+                                        {{ transcription.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    </small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-file-alt" style="font-size: 3rem;"></i>
+                            <p class="mt-3">暂无转写记录</p>
+                            <a href="{{ url_for('audio.upload') }}" class="btn btn-primary">
+                                开始上传音频
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-closed-captioning"></i> 最近字幕</span>
+                    <a href="{{ url_for('subtitle.history') }}" class="text-decoration-none">
+                        查看全部 <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_subtitles %}
+                        <div class="list-group list-group-flush">
+                            {% for subtitle in recent_subtitles %}
+                                <a href="{{ url_for('subtitle.detail', subtitle_id=subtitle.id) }}" 
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                {% if subtitle.transcription and subtitle.transcription.audio_file %}
+                                                    {{ subtitle.transcription.audio_file.original_filename }}
+                                                {% else %}
+                                                    字幕 #{{ subtitle.id }}
+                                                {% endif %}
+                                            </h6>
+                                            <small class="text-muted">
+                                                <span class="badge bg-primary me-2">
+                                                    {{ subtitle.subtitle_format|upper }}
+                                                </span>
+                                                {% if subtitle.is_edited %}
+                                                    <span class="badge bg-info">已编辑</span>
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                        <div class="text-end">
+                                            <small class="text-muted d-block">
+                                                {{ subtitle.created_at.strftime('%Y-%m-%d') }}
+                                            </small>
+                                            <a href="{{ url_for('subtitle.download', subtitle_id=subtitle.id) }}" 
+                                               class="text-decoration-none">
+                                                <i class="fas fa-download"></i> 下载
+                                            </a>
+                                        </div>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-closed-captioning" style="font-size: 3rem;"></i>
+                            <p class="mt-3">暂无字幕文件</p>
+                            <a href="{{ url_for('transcribe.history') }}" class="btn btn-primary">
+                                查看转写记录
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
