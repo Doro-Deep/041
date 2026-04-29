@@ -29,6 +29,25 @@ login_manager.login_message = '请先登录以访问此页面。'
 login_manager.login_message_category = 'warning'
 
 
+def init_utils(app):
+    """
+    初始化工具类
+    
+    参数：
+        app: Flask应用实例
+    """
+    from app.utils.audio_processor import audio_processor
+    from app.utils.speech_recognizer import init_speech_recognizer
+    from app.utils.subtitle_generator import init_subtitle_generator
+    
+    # 初始化音频处理器
+    audio_processor.init_app(app)
+    
+    # 初始化其他工具
+    init_speech_recognizer(app)
+    init_subtitle_generator(app)
+
+
 def create_app(config_class=Config):
     """
     创建并配置Flask应用实例
@@ -49,6 +68,9 @@ def create_app(config_class=Config):
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
+    
+    # 初始化工具类
+    init_utils(app)
     
     # 注册蓝图
     from app.routes.auth import auth_bp

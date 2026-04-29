@@ -140,7 +140,27 @@ class AudioProcessor:
         """
         info = {}
         
+        # 首先获取不需要ffmpeg的基本信息（这些总是可用的）
         try:
+            info['file_size'] = os.path.getsize(file_path)
+            info['file_format'] = os.path.splitext(file_path)[1][1:].lower()
+        except Exception as e:
+            print(f"获取文件基本信息时出错: {e}")
+            info['file_size'] = 0
+            info['file_format'] = 'unknown'
+        
+        # 尝试使用pydub获取音频属性（需要ffmpeg）
+        try:
+            # 先检查ffmpeg是否可用
+            try:
+                from pydub.utils import which
+                ffmpeg_path = which('ffmpeg')
+                if not ffmpeg_path:
+                    raise RuntimeError("ffmpeg 未找到，请先安装 ffmpeg")
+            except ImportError:
+                # which 函数可能不可用，直接尝试
+                pass
+            
             # 使用pydub获取基本信息
             audio = AudioSegment.from_file(file_path)
             info['duration'] = len(audio) / 1000.0  # 秒
@@ -149,20 +169,32 @@ class AudioProcessor:
             info['sample_width'] = audio.sample_width
             
             # 使用mediainfo获取更多信息
-            media_info = mediainfo(file_path)
-            info['bit_rate'] = int(media_info.get('bit_rate', 0))
-            info['codec'] = media_info.get('codec_name', 'unknown')
-            info['format'] = media_info.get('format_name', 'unknown')
+            try:
+                media_info = mediainfo(file_path)
+                info['bit_rate'] = int(media_info.get('bit_rate', 0)) if media_info.get('bit_rate') else 0
+                info['codec'] = media_info.get('codec_name', 'unknown')
+                info['format'] = media_info.get('format_name', 'unknown')
+            except Exception as e:
+                print(f"获取媒体信息时出错: {e}")
+                info['bit_rate'] = 0
+                info['codec'] = 'unknown'
+                info['format'] = 'unknown'
             
-            # 获取文件大小
-            info['file_size'] = os.path.getsize(file_path)
-            
-            # 获取文件格式
-            info['file_format'] = os.path.splitext(file_path)[1][1:].lower()
+            print(f"成功获取音频信息: 时长={info.get('duration')}秒, 采样率={info.get('sample_rate')}Hz, 声道={info.get('channels')}")
             
         except Exception as e:
-            print(f"获取音频信息时出错: {e}")
-            info['error'] = str(e)
+            error_msg = f"获取音频信息时出错（可能需要安装ffmpeg）: {e}"
+            print(error_msg)
+            info['error'] = error_msg
+            
+            # 设置默认值，确保即使ffmpeg不可用也能继续
+            info['duration'] = None
+            info['sample_rate'] = None
+            info['channels'] = None
+            info['sample_width'] = None
+            info['bit_rate'] = 0
+            info['codec'] = 'unknown'
+            info['format'] = 'unknown'
         
         return info
     

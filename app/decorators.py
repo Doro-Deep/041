@@ -35,10 +35,14 @@ def permission_required(permission):
                 flash('请先登录以访问此页面', 'warning')
                 return redirect(url_for('auth.login'))
             
+            # 管理员拥有所有权限
+            if current_user.role == 'admin':
+                return f(*args, **kwargs)
+            
             # 检查用户是否拥有指定权限
             if not current_user.has_permission(permission):
-                flash('您没有权限访问此页面', 'danger')
-                return abort(403)
+                flash(f'您没有权限执行此操作（需要 {permission} 权限）', 'danger')
+                abort(403)
             
             return f(*args, **kwargs)
         
@@ -70,7 +74,7 @@ def role_required(role):
             # 检查用户角色
             if current_user.role != role:
                 flash(f'此功能需要 {role} 角色权限', 'danger')
-                return abort(403)
+                abort(403)
             
             return f(*args, **kwargs)
         
@@ -101,7 +105,7 @@ def admin_required(f):
         # 检查用户是否为管理员
         if current_user.role != 'admin':
             flash('此功能需要管理员权限', 'danger')
-            return abort(403)
+            abort(403)
         
         return f(*args, **kwargs)
     
@@ -130,7 +134,7 @@ def editor_required(f):
         # 检查用户角色是否为编辑员或管理员
         if current_user.role not in ['admin', 'editor']:
             flash('此功能需要编辑员或管理员权限', 'danger')
-            return abort(403)
+            abort(403)
         
         return f(*args, **kwargs)
     
@@ -159,7 +163,7 @@ def user_required(f):
         # 检查用户角色是否为普通用户、编辑员或管理员
         if current_user.role not in ['admin', 'editor', 'user']:
             flash('此功能需要登录用户权限', 'danger')
-            return abort(403)
+            abort(403)
         
         return f(*args, **kwargs)
     
@@ -195,15 +199,25 @@ def check_resource_owner(model, id_kwarg='id', owner_field='user_id'):
             resource = model.query.get(resource_id)
             
             if resource is None:
-                flash('资源不存在', 'danger')
-                return abort(404)
+                flash(f'资源不存在 (ID: {resource_id})', 'danger')
+                abort(404)
             
-            # 检查所有权：管理员可以访问所有资源，普通用户只能访问自己的资源
+            # 管理员可以访问所有资源
+            if current_user.role == 'admin':
+                return f(*args, **kwargs)
+            
+            # 普通用户只能访问自己的资源
             owner_id = getattr(resource, owner_field)
             
-            if current_user.role != 'admin' and owner_id != current_user.id:
+            # 检查 owner_id 是否为 None
+            if owner_id is None:
+                flash('此资源没有所有者信息', 'danger')
+                abort(403)
+            
+            # 检查是否是所有者
+            if owner_id != current_user.id:
                 flash('您没有权限访问此资源', 'danger')
-                return abort(403)
+                abort(403)
             
             return f(*args, **kwargs)
         
